@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#efe6d5" />
+    <title>Пока горит фонарь</title>
+    <script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
+  </head>
+  <body>
+    <main class="shell">
+      <section class="viewport" id="viewport" aria-label="Игровая карта">
+        <div id="splash" class="splash">
+          <div class="splash-content" aria-hidden="true">
+            <div class="emblem" aria-hidden="true">
+              <svg viewBox="0 0 36 36" fill="none" width="64" height="64">
+                <circle cx="18" cy="18" r="13" stroke="currentColor" stroke-width="1.5" fill="#ede1c7"/>
+                <path d="M18 5v26M5 18h26M18 11.2l2.6 2.1M24.8 12.7l-2.1 2.6M18 24.8l-2.6-2.1M11.2 23.3l2.1-2.6M18 23.3l2.6 2.1M24.8 23.3l2.1-2.6M18 12.7l-2.6 2.1M11.2 12.7l-2.1 2.6" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <h1>Пока горит фонарь</h1>
+            <p>Старая карта вод</p>
+          </div>
+        </div>
+        <div id="bay" aria-hidden="true"></div>
+        <canvas id="visibility" aria-hidden="true" hidden></canvas>
+        <div class="vignette" aria-hidden="true"></div>
+        <div class="map-corner tl" aria-hidden="true"></div>
+        <div class="map-corner tr" aria-hidden="true"></div>
+        <div class="map-corner bl" aria-hidden="true"></div>
+        <div class="map-corner br" aria-hidden="true"></div>
+        <div class="tentacles" id="tentacles" aria-hidden="true">
+          <svg viewBox="0 0 1100 620" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="arm-color" x2=".85" y2="1">
+                <stop stop-color="#3c2e20"/><stop offset="1" stop-color="#5c472e"/>
+              </linearGradient>
+            </defs>
+            <g fill="none" stroke-linecap="round">
+              <g class="left-arm">
+                <path d="M-80 429C16 351 122 308 205 353S366 396 364 315C362 275 321 261 288 279" stroke="url(#arm-color)" stroke-width="76"/>
+                <path d="M-60 403C45 328 132 325 202 359S350 391 356 326C361 279 322 268 295 275" stroke="#6f5b48" stroke-width="3"/>
+                <path d="M-46 536C67 509 123 427 165 410S255 414 259 448" stroke="#2c2014" stroke-width="35"/>
+              </g>
+              <g class="right-arm">
+                <path d="M1186 363C1067 376 1039 247 950 222S796 246 822 298C836 326 880 328 900 298" stroke="url(#arm-color)" stroke-width="83"/>
+                <path d="M1189 351C1076 365 1040 239 947 216S804 243 816 281" stroke="#895772" stroke-width="3"/>
+              </g>
+              <g class="bottom-arm">
+                <path d="M213 677C252 563 407 522 418 438C424 391 390 377 368 394M855 674C767 559 711 493 732 416C743 374 790 370 809 396" stroke="url(#arm-color)" stroke-width="78"/>
+                <path d="M222 666C273 566 408 524 419 439M853 663C764 558 711 492 732 416C740 385 770 376 789 383" stroke="#96677a" stroke-width="3"/>
+              </g>
+            </g>
+          </svg>
+        </div>
+        <div class="hud">
+          <div class="hud-left">
+            <div class="chip location"><span id="pin"></span><span id="location">Старый причал</span></div>
+            <div id="route" class="chip route" hidden><span id="bearing">↑</span><span id="destination"></span></div>
+          </div>
+          <div class="hud-right">
+            <div class="light chip" id="lamp" hidden>
+              <span id="lamp-icon"></span><span>Фонарь</span><strong id="clock"></strong>
+              <div class="light-track"><div id="light-level"></div></div>
+            </div>
+            <span class="chip balance" id="balance" hidden><span id="coin-icon"></span><strong id="balance-value">0</strong></span>
+            <button type="button" class="chip hold-button" id="hold-toggle" hidden><span id="hold-icon"></span>Трюм <strong id="hold-count">0</strong></button>
+            <button type="button" class="chip hold-button" id="map-toggle" aria-haspopup="dialog" aria-controls="chart" aria-expanded="false" hidden><span id="map-icon"></span>Карта</button>
+          </div>
+        </div>
+        <aside id="side" class="side" aria-label="Панель игры" hidden></aside>
+        <div id="touch-steer" class="steer" hidden aria-label="Управление лодкой">
+          <button type="button" data-steer="up" aria-label="Вверх">↑</button>
+          <button type="button" data-steer="left" aria-label="Влево">←</button>
+          <button type="button" data-steer="down" aria-label="Вниз">↓</button>
+          <button type="button" data-steer="right" aria-label="Вправо">→</button>
+        </div>
+        <section class="command" id="command">
+          <div class="command-copy">
+            <p class="speaker" id="speaker"></p>
+            <h2 id="heading">Первая ночь</h2>
+            <p id="copy"></p>
+          </div>
+          <div class="actions" id="actions"></div>
+        </section>
+        <section id="chart" class="chart" role="dialog" aria-modal="true" aria-labelledby="chart-title" hidden>
+          <header class="chart-header">
+            <div><h2 id="chart-title">Карта вод</h2><p>На карте остаются воды, через которые прошла лодка.</p></div>
+            <button type="button" id="chart-close" class="action" aria-label="Закрыть карту">×</button>
+          </header>
+          <div class="chart-body">
+            <div id="chart-water" class="chart-water">
+              <svg preserveAspectRatio="none" aria-hidden="true">
+                <defs>
+                  <mask id="chart-mask" x="0" y="0" maskUnits="userSpaceOnUse">
+                    <g id="chart-explored" fill="white"></g>
+                  </mask>
+                </defs>
+                <g id="chart-survey" mask="url(#chart-mask)">
+                  <rect id="chart-survey-water"/>
+                  <g class="chart-contours" fill="none">
+                    <path d="M-100 900Q2000 430 3600 720T6500 690T9150 880M-130 1780Q1900 960 4140 1460T6970 1420T9200 1560M-150 2850Q1970 1910 4490 2370T7080 2220T9210 2370M-110 4200Q2290 3170 4680 3550T7230 3410T9300 3620M-130 5730Q1960 4570 4320 5050T7060 4850T9400 5270M-60 7310Q2130 6050 4810 6470T7420 6240T9350 6540"/>
+                  </g>
+                </g>
+                <line id="chart-route"/>
+              </svg>
+              <button type="button" id="chart-dock-pin" class="chart-pin dock-pin" aria-label="Курс к причалу" title="Причал">⌂</button>
+              <span id="chart-boat" class="chart-boat" aria-label="Лодка" title="Лодка"></span>
+            </div>
+            <div class="chart-list">
+              <p>Забрасывать удочку можно везде. Где на воде чаще видны всплески, там рыба клюёт охотнее.</p>
+              <button type="button" id="chart-dock" class="action chart-dock">Курс к причалу</button>
+            </div>
+          </div>
+        </section>
+        <div id="announcement" class="sr-only" role="status"></div>
+      </section>
+      <footer class="controls">
+        <span><kbd>WASD</kbd> или <kbd>↑↓←→</kbd> Лодка</span>
+        <span><kbd>E</kbd> Действие рядом</span>
+        <span><kbd>Пробел</kbd> Рыбалка</span>
+        <span><kbd>I</kbd> Трюм</span>
+        <span><kbd>M</kbd> Карта</span>
+      </footer>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
